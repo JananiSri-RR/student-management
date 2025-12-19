@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Kongu Student Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      background: #f4f7fc;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 30px;
+      font-weight: 600;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .section {
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      transition: transform 0.2s ease;
+    }
+    .section:hover {
+      transform: translateY(-5px);
+    }
+
+    h2 {
+      color: #34495e;
+      border-bottom: 2px solid #3498db;
+      display: block;
+      padding-bottom: 5px;
+      margin-bottom: 15px;
+    }
+    input {
+      width: 100%;
+      max-width: 300px;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 6px;
+      border: 2px solid #46bb3e;  
+      outline: none;
+      box-shadow: 0 0 5px rgba(188, 240, 184, 0.5); 
+      transition: all 0.3s ease;
+    }
+
+    input:focus {
+      border-color: #2980b9;
+  box-shadow: 0 0 8px rgba(41, 128, 185, 0.7); 
+    }
+    button {
+      background-color: #3498db;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.2s ease;
+    }
+
+    button:hover {
+      background-color: #2980b9;
+    }
+    ul {
+      list-style-type: none;
+      padding: 0;
+    }
+
+    li {
+      background: #ecf0f1;
+      margin: 5px 0;
+      padding: 10px;
+      border-radius: 6px;
+    }
+
+    .message {
+      color: green;
+      margin-top: 10px;
+      font-weight: 500;
+    }
+    .error {
+      color: red;
+      font-weight: 500;
+    }
+
+    /* Dashboard table style */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td {
+      padding: 10px;
+      border: 1px solid #ddd;
+      text-align: left;
+    }
+    th {
+      background-color: #3498db;
+      color: #fff;
+    }
+
+    td {
+      background-color: #ecf0f1;
+    }
+
+  </style>
+</head>
+<body>
+
+<h1>Kongu Student Portal</h1>
+
+<div class="section" id="register-section">
+  <h2>Register</h2>
+  <input type="number" id="reg-rollno" placeholder="Roll No"><br>
+  <input type="text" id="reg-name" placeholder="Name"><br>
+  <input type="password" id="reg-password" placeholder="Password"><br>
+  <input type="number" id="reg-tamil" placeholder="Tamil"><br>
+  <input type="number" id="reg-english" placeholder="English"><br>
+  <input type="number" id="reg-maths" placeholder="Maths"><br>
+  <input type="number" id="reg-science" placeholder="Science"><br>
+  <input type="number" id="reg-social" placeholder="Social"><br>
+  <input type="number" id="reg-computer" placeholder="Computer"><br>
+  <button onclick="register()">Register</button>
+  <p id="reg-message" class="message"></p>
+</div>
+
+<div class="section" id="login-section">
+  <h2>Login</h2>
+  <input type="number" id="login-rollno" placeholder="Roll No"><br>
+  <input type="password" id="login-password" placeholder="Password"><br>
+  <button onclick="login()">Login</button>
+  <p id="login-message" class="message"></p>
+</div>
+
+<div class="section" id="dashboard-section" style="display:none;">
+  <h2>Dashboard</h2>
+  <button onclick="getAllPersons()">Get All Students</button>
+  <ul id="person-list"></ul>
+
+  <h3>Search by Roll No</h3>
+  <input type="number" id="search-rollno" placeholder="Roll No">
+  <button onclick="getPerson()">Search</button>
+  <p id="search-result"></p>
+
+  <h3>Update Student</h3>
+  <input type="number" id="update-rollno" placeholder="Roll No"><br>
+  <input type="text" id="update-name" placeholder="Name"><br>
+  <input type="password" id="update-password" placeholder="Password"><br>
+  <input type="number" id="update-tamil" placeholder="Tamil"><br>
+  <input type="number" id="update-english" placeholder="English"><br>
+  <input type="number" id="update-maths" placeholder="Maths"><br>
+  <input type="number" id="reg-science" placeholder="Science"><br>
+  <input type="number" id="reg-social" placeholder="Social"><br>
+  <input type="number" id="reg-computer" placeholder="Computer"><br>
+  <button onclick="updatePerson()">Update</button>
+  <p id="update-message"></p>
+
+  <h3>Delete Student</h3>
+  <input type="number" id="delete-rollno" placeholder="Roll No">
+  <button onclick="deletePerson()">Delete</button>
+  <p id="delete-message"></p>
+
+  <button onclick="logout()">Logout</button>
+</div>
+
+<script>
+  const API_URL = "http://localhost:3000";
+  let token = localStorage.getItem("token");
+
+  function register() {
+    const data = {
+      rollno: document.getElementById("reg-rollno").value,
+      name: document.getElementById("reg-name").value,
+      password: document.getElementById("reg-password").value,
+      tamil: document.getElementById("reg-tamil").value,
+      english: document.getElementById("reg-english").value,
+      maths: document.getElementById("reg-maths").value,
+      science: document.getElementById("reg-science").value,
+      social: document.getElementById("reg-social").value,
+      computer: document.getElementById("reg-computer").value
+    };
+    fetch(`${API_URL}/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    }).then(res => res.json())
+      .then(data => document.getElementById("reg-message").innerText = data.message || data.error)
+      .catch(err => document.getElementById("reg-message").innerText = err);
+  }
+
+  function login() {
+    const data = {
+      rollno: document.getElementById("login-rollno").value,
+      password: document.getElementById("login-password").value
+    };
+    fetch(`${API_URL}/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    }).then(res => res.json())
+      .then(data => {
+        if(data.token) {
+          token = data.token;
+          localStorage.setItem("token", token);
+          document.getElementById("dashboard-section").style.display = "block";
+          document.getElementById("login-section").style.display = "none";
+          document.getElementById("register-section").style.display = "none";
+          document.getElementById("login-message").innerText = "Login successful!";
+          getAllPersons();
+        } else {
+          document.getElementById("login-message").innerText = data.message;
+        }
+      })
+      .catch(err => document.getElementById("login-message").innerText = err);
+  }
+
+  function getAllPersons() {
+    fetch(`${API_URL}/person`, {
+      headers: { "Authorization": `Bearer ${token}` }
+    }).then(res => res.json())
+      .then(data => {
+        const list = document.getElementById("person-list");
+        list.innerHTML = "";
+        data.forEach(p => {
+          const li = document.createElement("li");
+          li.innerText = `${p.rollno} - ${p.name} | Tamil: ${p.tamil} | English: ${p.english} | Maths: ${p.maths}`;
+          list.appendChild(li);
+        });
+      }).catch(err => console.log(err));
+  }
+
+  function getPerson() {
+    const rollno = document.getElementById("search-rollno").value;
+    fetch(`${API_URL}/person/${rollno}`, {
+      headers: { "Authorization": `Bearer ${token}` }
+    }).then(res => res.json())
+      .then(data => {
+        if(data.message) {
+          document.getElementById("search-result").innerText = data.message;
+        } else {
+          document.getElementById("search-result").innerText = `${data.rollno} - ${data.name} | Tamil: ${data.tamil} | English: ${data.english} | Maths: ${data.maths}`;
+        }
+      }).catch(err => document.getElementById("search-result").innerText = err);
+  }
+
+  function updatePerson() {
+    const rollno = document.getElementById("update-rollno").value;
+    const data = {
+      name: document.getElementById("update-name").value,
+      password: document.getElementById("update-password").value,
+      tamil: document.getElementById("update-tamil").value,
+      english: document.getElementById("update-english").value,
+      maths: document.getElementById("update-maths").value
+    };
+    fetch(`${API_URL}/person/${rollno}`, {
+      method: "PUT",
+      headers: { 
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify(data)
+    }).then(res => res.json())
+      .then(data => {
+        document.getElementById("update-message").innerText = data.message || data.error;
+        getAllPersons();
+      }).catch(err => document.getElementById("update-message").innerText = err);
+  }
+
+  function deletePerson() {
+    const rollno = document.getElementById("delete-rollno").value;
+    fetch(`${API_URL}/person/${rollno}`, {
+      method: "DELETE",
+      headers: { "Authorization": `Bearer ${token}` }
+    }).then(res => res.json())
+      .then(data => {
+        document.getElementById("delete-message").innerText = data.message || data.error;
+        getAllPersons();
+      }).catch(err => document.getElementById("delete-message").innerText = err);
+  }
+
+  function logout() {
+    localStorage.removeItem("token");
+    token = null;
+    document.getElementById("dashboard-section").style.display = "none";
+    document.getElementById("login-section").style.display = "block";
+    document.getElementById("register-section").style.display = "block";
+  }
+
+  // Auto-login if token exists
+  if(token) {
+    document.getElementById("dashboard-section").style.display = "block";
+    document.getElementById("login-section").style.display = "none";
+    document.getElementById("register-section").style.display = "none";
+    getAllPersons();
+  }
+</script>
+
+</body>
+</html>
